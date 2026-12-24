@@ -130,8 +130,16 @@ def read_page(args):
     return f"{matches[0].relative_to(ROOT).as_posix()}\n\n{text}"
 
 
+def read_wiki_file(name):
+    """One of the wiki's own files; a link that leads out of wiki/ is refused."""
+    path = ROOT / "wiki" / name
+    if not inside(path, ROOT / "wiki"):
+        raise ToolError(f"wiki/{name} points outside the wiki")
+    return read(path)
+
+
 def get_index(_args):
-    return read(ROOT / "wiki" / "index.md")
+    return read_wiki_file("index.md")[:MAX_PAGE_CHARS]
 
 
 def list_pages(args):
@@ -140,8 +148,8 @@ def list_pages(args):
 
 def recent_log(args):
     count = get_int(args, "count", 10, 100)
-    entries = re.split(r"(?m)^(?=## \[\d{4}-)", read(ROOT / "wiki" / "log.md"))[1:]
-    return "".join(entries[-count:]).strip() or "The log has no entries yet."
+    entries = re.split(r"(?m)^(?=## \[\d{4}-)", read_wiki_file("log.md"))[1:]
+    return "".join(entries[-count:]).strip()[-MAX_PAGE_CHARS:] or "The log has no entries yet."
 
 
 SCOPE = {"type": "string", "enum": ["wiki", "all"], "description": "wiki (default), or all: also rules/ and raw/"}

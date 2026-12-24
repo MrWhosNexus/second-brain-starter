@@ -72,6 +72,8 @@ for f in "${files[@]}"; do
     /*|[A-Za-z]:/*) p=$f ;;
     *) [ -n "$cwd" ] || exit 0; p=$cwd/$f ;;
   esac
+  # Never touch a network path (//server/share): on Windows that alone can send credentials.
+  case $p in //*) exit 0 ;; esac
   [ -f "$p" ] || exit 0
   [ -r "$p" ] || exit 0
   # Builtin, reads at most LIMIT+1 lines: no fork, bounded cost on huge files.
