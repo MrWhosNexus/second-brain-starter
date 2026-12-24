@@ -9,8 +9,10 @@
 # exit: 0 fine, 2 other computer away (a started job goes on), 3 still running, 4 stopped early or failed, 1 wrong use
 set -u; C=${1:-}; NAME=${2:-}; H=${3:-}; X=${4:-}; R="studio-jobs/$NAME"; MIN=${MIN_FREE_GB:-15}
 use() { grep '^#' "$0" | tail -n +2 | cut -c3-; exit 1; }
-[[ "$NAME" =~ ^[A-Za-z0-9-]+$ && -n "$H" ]] || use
-far() { ssh ${SSH_OPTS:-} -o ConnectTimeout=10 -o BatchMode=yes -o ServerAliveInterval=15 "$H" "$@"; local r=$?; [ $r -eq 255 ] && { echo "AWAY: $H does not answer"; exit 2; }; return $r; }
+[[ "$NAME" =~ ^[A-Za-z0-9-]+$ ]] || use
+# The host must look like a host: a value starting with "-" would be read by ssh as an option.
+[[ "$H" =~ ^([A-Za-z0-9_][A-Za-z0-9._-]*@)?[A-Za-z0-9][A-Za-z0-9.:_-]*$ ]] || use
+far() { ssh ${SSH_OPTS:-} -o ConnectTimeout=10 -o BatchMode=yes -o ServerAliveInterval=15 -- "$H" "$@"; local r=$?; [ $r -eq 255 ] && { echo "AWAY: $H does not answer"; exit 2; }; return $r; }
 case $C in
 start)
   [ -d "$X" ] || use; CMDS="$(tr -d '\r')"; [ -n "$CMDS" ] || use

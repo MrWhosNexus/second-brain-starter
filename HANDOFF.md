@@ -40,6 +40,8 @@ python3 install.py --service
 
 It adds a marked block to `~/.claude/CLAUDE.md`, copies agents, skills and hooks, adds two hooks to `settings.json`, and points Claude Code's own memory at `wiki/memories/`. It keeps what you already have and backs up each file it changes in `~/.claude/second-brain-backups/`. Those backups can contain your key, so do not share them.
 
+**One shared memory:** what Claude Code remembers from *all* your projects goes into `wiki/memories/`. Every project can read it, the server can serve it, and git commits it with the brain. That is the point of one main memory, and one more reason to keep the brain private. If a project is confidential, add `--separate-memory` to the install command.
+
 Without `--service`, start the server yourself: `python3 server/brain_server.py`
 
 **4. Connect Claude Code to the server.**

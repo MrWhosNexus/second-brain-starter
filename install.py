@@ -35,8 +35,8 @@ def fill(text):
 
 
 class Installer:
-    def __init__(self, home, dry, force):
-        self.home, self.dry, self.force = home, dry, force
+    def __init__(self, home, dry, force, separate_memory=False):
+        self.home, self.dry, self.force, self.separate_memory = home, dry, force, separate_memory
 
     def say(self, what, path):
         print(f"{'would ' if self.dry else ''}{what}: {path}")
@@ -100,8 +100,10 @@ class Installer:
             sys.exit(f"{path} does not have the expected shape. Nothing was written to it.")
         changed = False
         # The wiki is the main memory: Claude Code's own notes go there too, unless you chose otherwise.
-        if "autoMemoryDirectory" not in data and "autoMemoryEnabled" not in data:
+        if not self.separate_memory and "autoMemoryDirectory" not in data and "autoMemoryEnabled" not in data:
             data["autoMemoryDirectory"] = (BRAIN / "wiki" / "memories").as_posix()
+            print("note: Claude Code's memory of ALL projects goes to wiki/memories, which the server can read "
+                  "and git commits. --separate-memory leaves it where it is.")
             changed = True
         for event, matcher, name in (
             ("SessionStart", "startup|resume|clear|compact", "planning-reminder"),
@@ -171,6 +173,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--force", action="store_true", help="replace agents, skills and hooks of the same name")
+    parser.add_argument("--separate-memory", action="store_true", help="do not point Claude Code's own memory at the wiki")
     parser.add_argument("--also", action="append", default=[], metavar="FILE")
     parser.add_argument("--service", action="store_true")
     parser.add_argument("--host", default="127.0.0.1", help="address for the server (default 127.0.0.1)")
@@ -178,7 +181,7 @@ def main():
     parser.add_argument("--claude-home", default=os.environ.get("CLAUDE_CONFIG_DIR") or "~/.claude", help=argparse.SUPPRESS)
     args = parser.parse_args()
 
-    installer = Installer(Path(args.claude_home).expanduser().resolve(), args.dry_run, args.force)
+    installer = Installer(Path(args.claude_home).expanduser().resolve(), args.dry_run, args.force, args.separate_memory)
     installer.run(args.also)
 
     if args.service:
