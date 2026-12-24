@@ -51,6 +51,21 @@ class InstallTest(unittest.TestCase):
         self.assertEqual(self.run_install().returncode, 0)
         self.assertEqual(self.snapshot(), before)
 
+    def test_separate_memory_undoes_and_is_remembered(self):
+        def state():
+            settings = json.loads((self.home / "settings.json").read_text(encoding="utf-8"))
+            return "autoMemoryDirectory" in settings, "Separate memory is on" in (self.home / "CLAUDE.md").read_text(encoding="utf-8")
+        for flags, expected in (((), (True, False)), (("--separate-memory",), (False, True)),
+                                ((), (False, True)), (("--shared-memory",), (True, False))):
+            self.assertEqual(self.run_install(*flags).returncode, 0)
+            self.assertEqual(state(), expected, flags)
+
+    def test_separate_memory_keeps_your_own_folder(self):
+        self.home.mkdir()
+        (self.home / "settings.json").write_text('{"autoMemoryDirectory": "/mine"}', encoding="utf-8")
+        self.assertEqual(self.run_install("--separate-memory").returncode, 0)
+        self.assertEqual(json.loads((self.home / "settings.json").read_text(encoding="utf-8"))["autoMemoryDirectory"], "/mine")
+
     def test_force_backs_up_outside_the_skill_folder(self):
         skill = self.home / "skills/plan-first/SKILL.md"
         skill.parent.mkdir(parents=True)

@@ -28,6 +28,8 @@ HARNESS = BRAIN / "harness"
 START, END = "<!-- second-brain:start -->", "<!-- second-brain:end -->"
 STAMP = time.strftime("%Y%m%d-%H%M%S")
 SERVICE = "second-brain"
+SEPARATE = """## Separate memory is on
+This overrides every other rule and skill about saving. Keep what you learn about a project in that project's own memory. Write to the wiki, `wiki/memories/` included, only when the human asks for it in that session. Reading the wiki first stays the rule."""
 
 
 def fill(text):
@@ -35,8 +37,12 @@ def fill(text):
 
 
 class Installer:
-    def __init__(self, home, dry, force, separate_memory=False):
-        self.home, self.dry, self.force, self.separate_memory = home, dry, force, separate_memory
+    def __init__(self, home, dry, force, separate_memory=None):
+        self.home, self.dry, self.force = home, dry, force
+        # The choice is remembered in the installed rules, so an update cannot undo it.
+        rules = home / "CLAUDE.md"
+        chosen = rules.is_file() and SEPARATE.splitlines()[0] in rules.read_text(encoding="utf-8")
+        self.separate_memory = chosen if separate_memory is None else separate_memory
 
     def say(self, what, path):
         print(f"{'would ' if self.dry else ''}{what}: {path}")
@@ -68,7 +74,10 @@ class Installer:
 
     def block(self, path):
         """Put the rules between two markers and leave the rest of the file alone."""
-        body = f"{START}\n{fill((HARNESS / 'CLAUDE.global.md').read_text(encoding='utf-8')).strip()}\n{END}"
+        rules = fill((HARNESS / "CLAUDE.global.md").read_text(encoding="utf-8")).strip()
+        if self.separate_memory:
+            rules += "\n\n" + SEPARATE
+        body = f"{START}\n{rules}\n{END}"
         old = path.read_text(encoding="utf-8") if path.is_file() else ""
         if old.count(START) != old.count(END) or old.count(START) > 1:
             sys.exit(f"{path} has damaged second-brain markers. Repair or remove them, then run again.")
@@ -100,10 +109,16 @@ class Installer:
             sys.exit(f"{path} does not have the expected shape. Nothing was written to it.")
         changed = False
         # The wiki is the main memory: Claude Code's own notes go there too, unless you chose otherwise.
-        if not self.separate_memory and "autoMemoryDirectory" not in data and "autoMemoryEnabled" not in data:
-            data["autoMemoryDirectory"] = (BRAIN / "wiki" / "memories").as_posix()
+        shared = (BRAIN / "wiki" / "memories").as_posix()
+        if self.separate_memory:
+            if data.get("autoMemoryDirectory") == shared:
+                del data["autoMemoryDirectory"]
+                changed = True
+            print("note: separate memory is on. Notes already in wiki/memories stay there; move them yourself.")
+        elif "autoMemoryDirectory" not in data and "autoMemoryEnabled" not in data:
+            data["autoMemoryDirectory"] = shared
             print("note: Claude Code's memory of ALL projects goes to wiki/memories, which the server can read "
-                  "and git commits. --separate-memory leaves it where it is.")
+                  "and git commits. --separate-memory turns this off.")
             changed = True
         for event, matcher, name in (
             ("SessionStart", "startup|resume|clear|compact", "planning-reminder"),
@@ -173,7 +188,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--force", action="store_true", help="replace agents, skills and hooks of the same name")
-    parser.add_argument("--separate-memory", action="store_true", help="do not point Claude Code's own memory at the wiki")
+    memory = parser.add_mutually_exclusive_group()
+    memory.add_argument("--separate-memory", dest="separate", action="store_true", default=None,
+                        help="keep each project's memory out of the wiki; remembered for later runs")
+    memory.add_argument("--shared-memory", dest="separate", action="store_false",
+                        help="go back to one shared memory in the wiki (the default)")
     parser.add_argument("--also", action="append", default=[], metavar="FILE")
     parser.add_argument("--service", action="store_true")
     parser.add_argument("--host", default="127.0.0.1", help="address for the server (default 127.0.0.1)")
@@ -181,7 +200,7 @@ def main():
     parser.add_argument("--claude-home", default=os.environ.get("CLAUDE_CONFIG_DIR") or "~/.claude", help=argparse.SUPPRESS)
     args = parser.parse_args()
 
-    installer = Installer(Path(args.claude_home).expanduser().resolve(), args.dry_run, args.force, args.separate_memory)
+    installer = Installer(Path(args.claude_home).expanduser().resolve(), args.dry_run, args.force, args.separate)
     installer.run(args.also)
 
     if args.service:
