@@ -8,4 +8,4 @@
 
 The wiki pattern itself is Andrej Karpathy's: [llm-wiki gist](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f).
 
-Superpowers and graphify are not included. HANDOFF.md shows how to install them from their own sources.
+`harness/skills/studio-workflow/` is the author's own. Superpowers and graphify are not included. HANDOFF.md shows how to install them from their own sources.

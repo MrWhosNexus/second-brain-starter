@@ -14,6 +14,9 @@ Each entry: `- [[page-name]] — one-line summary`
 <!-- Abstract ideas, frameworks, techniques, patterns.
      Example: - [[llm-wiki-pattern]] — incremental AI-maintained knowledge base architecture -->
 
+- [[glm-setup]]: settings, picture tool, web tools, limits and error fixes for GLM in Claude Code
+- [[glm-3d-workflow]]: 3D pictures and videos with GLM and Blender, step by step, with a table of what goes wrong
+
 ## Sources
 
 <!-- Links to source documents in raw/ with short descriptions.

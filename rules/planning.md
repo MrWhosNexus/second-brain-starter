@@ -1,13 +1,14 @@
-# Planning: read, interview, spec, plan, then build
+# Karpathy planning: read the wiki, interview, spec, plan, then build
 
-The rule for all non-trivial work. The human decides **what** and approves the plan once. The agent then builds, checks and repairs without being watched.
+**Every task starts here.** Only the depth changes with the size of the work. The name comes from the first step: the plan grows out of an LLM wiki, Andrej Karpathy's pattern. The steps after it are the author's own. The human decides **what** and approves the plan once. The agent then builds, checks and repairs without being watched.
 
-## Which work needs a plan
+## How deep to plan
 
 | Work | What to do |
 |---|---|
-| A question, a lookup, a one-line fix with an obvious cause | Just do it, then check it |
-| One small feature or a bug fix in a few files | Short plan in chat: goal, files, how it will be proved. Wait for a yes |
+| A question or a lookup | Read the wiki index and matching pages, then answer and name them |
+| A tiny fix with an obvious cause | Read the wiki, write a three-line plan in chat (goal, file, proof), do it, run the proof |
+| One small feature or a bug fix in a few files | Read the wiki, short plan in chat: goal, files, proof for each step. Wait for a yes |
 | Anything else: new project, several files, a design choice, unclear request | All the steps below, with files |
 
 If a small job grows, stop, say so, and move up a row.
@@ -16,7 +17,7 @@ If a small job grows, stop, say so, and move up a row.
 
 In this order, before proposing anything:
 
-1. **The brain.** `wiki/index.md`, then only the pages that matter. Note what was already decided, tried or ruled out.
+1. **The wiki, the main memory** (`memory.md`). `wiki/index.md`, then only the pages that matter. Note what was already decided, tried or ruled out.
 2. **The code.** The project's graphify graph if it has one, then the files themselves. Never state how the code works from memory.
 3. **Memory.** `wiki/memories/MEMORY.md` for preferences and gotchas.
 

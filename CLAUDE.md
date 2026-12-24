@@ -32,7 +32,7 @@ For each task, read these files first. Skip the rest. This is the main tool for 
 | Check the timeline        | last entries of `wiki/log.md`                            | —                                   |
 | Diagnose a contradiction  | both affected pages, their `sources:` frontmatter        | the original sources in `raw/`      |
 | Structure / architecture question ("what calls X", "what connects to Y", "core abstractions of project Z") | the project's `graphify-out/GRAPH_REPORT.md` | `/graphify query "…"` against that project's `graph.json` |
-| Plan non-trivial work in any project | `rules/planning.md`, `wiki/index.md` | the pages for that project, then `templates/spec.md` and `templates/plan.md` |
+| Start any task in any project | `wiki/index.md`, `rules/planning.md` | the pages for that project, then `templates/spec.md` and `templates/plan.md` |
 | Find what to research next | this file, the newest `graphify-out/GRAPH_REPORT.md` "Knowledge Gaps" + "Suggested Questions" | `wiki/index.md` to see which gaps already have pages |
 
 When in doubt, read `wiki/index.md` before reading anything else. It is the routing table — short on purpose, read it every time.

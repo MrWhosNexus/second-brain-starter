@@ -1,6 +1,6 @@
 # Second brain starter
 
-An empty second brain for AI coding agents, plus the working rules that turn "prompt and watch" into "plan, approve, let it run".
+A nearly empty second brain for AI coding agents, plus the working rules that turn "prompt and watch" into "plan, approve, let it run".
 
 It is a folder of markdown files, a small read-only web server that lets your agents search it, and a setup for Claude Code. It works with any model Claude Code can run on, GLM included.
 
@@ -11,7 +11,7 @@ It is a folder of markdown files, a small read-only web server that lets your ag
 Two things make agents need babysitting: they forget everything between sessions, and they start building before anyone agreed what "done" means.
 
 1. **Memory.** The agent reads each source once and keeps what it learned as linked pages. The next session reads those pages instead of asking you again. This is Andrej Karpathy's [LLM wiki pattern](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f).
-2. **Planning.** Before building, the agent reads the brain, interviews you, and writes a spec and a plan with a proof for every task. You approve once. Then it builds and checks on its own.
+2. **Planning.** Every task starts with it. Before building, the agent reads the brain, interviews you, and writes a spec and a plan with a proof for every task. You approve once. Then it builds and checks on its own.
 
 ```
  you ──ask──▶ agent ──reads──▶ brain (wiki, rules)
@@ -29,7 +29,7 @@ The planning rules are the author's own way of working, built on top of that pat
 |---|---|
 | `CLAUDE.md`, `AGENTS.md` | The map of the brain: layout, page format, how to ingest, query and check |
 | `raw/` | Your sources. Agents read them and never change them |
-| `wiki/` | The pages your agents write. Empty, with index and log ready |
+| `wiki/` | The pages your agents write. Only two starter pages about GLM, with index and log ready |
 | `rules/` | The standing rules. Start with [planning.md](rules/planning.md) |
 | `templates/` | Empty spec and plan |
 | `server/brain_server.py` | The web server (MCP). Needs only Python |
@@ -42,6 +42,7 @@ The planning rules are the author's own way of working, built on top of that pat
 | You want to | Say |
 |---|---|
 | Build something | `/plan-first add login to my app` |
+| Make a 3D picture or video | `/plan-first` with the first prompt in [glm-3d-workflow](wiki/concepts/glm-3d-workflow.md) |
 | Continue a plan | "Read docs/plans/<file>.md and continue from the first unticked task" |
 | Add knowledge | Put a file in `raw/`, then "Ingest the new source in raw/" |
 | Ask the brain | "What does my second brain say about ...?" |

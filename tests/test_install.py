@@ -42,6 +42,7 @@ class InstallTest(unittest.TestCase):
         self.assertEqual((self.home / "agents/scout.md").read_text(encoding="utf-8"), "my scout")
         settings = json.loads((self.home / "settings.json").read_text(encoding="utf-8"))
         self.assertEqual(settings["env"], {"ANTHROPIC_BASE_URL": "https://example.test"})
+        self.assertEqual(settings["autoMemoryDirectory"], REPO.as_posix() + "/wiki/memories")
         self.assertEqual(set(settings["hooks"]), {"Stop", "SessionStart", "PreToolUse"})
         for path in self.home.rglob("*"):
             if path.is_file():

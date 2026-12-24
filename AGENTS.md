@@ -41,4 +41,4 @@ Ops: `ingest`, `query`, `lint`, `update`, `init`.
 
 ## Planning
 
-Before non-trivial work in any project, follow `rules/planning.md`. The other standing rules are in `rules/`.
+The wiki is the main memory (`rules/memory.md`): read `wiki/index.md` first, for every task. Every task then starts with Karpathy planning, by `rules/planning.md`. The other standing rules are in `rules/`.

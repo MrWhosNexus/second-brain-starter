@@ -9,7 +9,8 @@
 
 Safe to run again. Existing agents, skills and hooks with the same name are kept
 unless you pass --force. Every changed or replaced file is backed up first.
-settings.json keeps everything it has (model, keys); only two hooks are added.
+settings.json keeps everything it has (model, keys). Two hooks are added, and
+Claude Code's own memory is pointed at wiki/memories unless you already set it.
 """
 import argparse
 import json
@@ -98,6 +99,10 @@ class Installer:
         if not isinstance(hooks, dict):
             sys.exit(f"{path} does not have the expected shape. Nothing was written to it.")
         changed = False
+        # The wiki is the main memory: Claude Code's own notes go there too, unless you chose otherwise.
+        if "autoMemoryDirectory" not in data and "autoMemoryEnabled" not in data:
+            data["autoMemoryDirectory"] = (BRAIN / "wiki" / "memories").as_posix()
+            changed = True
         for event, matcher, name in (
             ("SessionStart", "startup|resume|clear|compact", "planning-reminder"),
             ("PreToolUse", "Bash", "shell-read-guard"),

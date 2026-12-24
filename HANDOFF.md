@@ -2,7 +2,7 @@
 
 About you: you already run Claude Code with GLM. This adds memory and planning on top. Your model settings and key stay as they are.
 
-You need `git` and Python 3.9 or newer. It is written for Linux and macOS. On Windows the automatic server start is missing.
+You need `git`, Python 3.9 or newer, and Node.js 22 or newer for GLM's picture tool. It is written for Linux and macOS. On Windows the automatic server start is missing.
 
 **What was tested:** the server and the installer passed their tests on Windows. The Linux and macOS auto-start, and the whole setup with GLM, have not been run yet. So do "Check that it works" line by line.
 
@@ -38,7 +38,7 @@ python3 install.py --dry-run --service
 python3 install.py --service
 ```
 
-It adds a marked block to `~/.claude/CLAUDE.md`, copies agents, skills and hooks, and adds two hooks to `settings.json`. It keeps what you already have and backs up each file it changes in `~/.claude/second-brain-backups/`. Those backups can contain your key, so do not share them.
+It adds a marked block to `~/.claude/CLAUDE.md`, copies agents, skills and hooks, adds two hooks to `settings.json`, and points Claude Code's own memory at `wiki/memories/`. It keeps what you already have and backs up each file it changes in `~/.claude/second-brain-backups/`. Those backups can contain your key, so do not share them.
 
 Without `--service`, start the server yourself: `python3 server/brain_server.py`
 
@@ -64,7 +64,9 @@ claude plugin install superpowers@claude-plugins-official
 pip install graphifyy && graphify install
 ```
 
-**7. Close Claude Code and open it again.**
+**7. Give GLM its tools.** Follow [glm-setup](wiki/concepts/glm-setup.md): compare your settings, add the picture tool, do the eye test. For 3D work, read [glm-3d-workflow](wiki/concepts/glm-3d-workflow.md) next.
+
+**8. Close Claude Code and open it again.**
 
 ## Check that it works
 
@@ -73,7 +75,7 @@ pip install graphifyy && graphify install
 | `curl http://127.0.0.1:8765/healthz` | `{"ok": true, ...}` |
 | `claude mcp list` | `second-brain` connected |
 | In a new session: "Which rules do you follow before building something?" | It names reading the brain, the interview, the spec and the plan |
-| "Call get_index on the second-brain server" | The empty index with its headings |
+| "Call get_index on the second-brain server" | The index with two GLM pages |
 | `/plan-first a small to-do app` | It asks you a question. It must **not** start with code |
 | "Use the scout agent to find where the planning rule is" | An answer from `scout`. If this fails, subagents do not work with your model: say "do the tasks one after another yourself" |
 

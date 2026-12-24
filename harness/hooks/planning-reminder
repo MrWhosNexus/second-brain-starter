@@ -2,9 +2,9 @@
 # SessionStart hook: puts the planning rule in front of the model every session,
 # so it does not depend on the model finding a skill by itself.
 cat << 'REMINDER'
-SECOND BRAIN AND PLANNING
-- Before non-trivial work: read {{BRAIN}}/wiki/index.md (or get_index on the second-brain server) and only the pages that matter.
-- Bigger than a small fix? Follow {{BRAIN}}/rules/planning.md: read, interview, spec, plan, approval, then build. No code before the plan is approved.
+THE LLM WIKI IS YOUR MAIN MEMORY. ALWAYS START WITH KARPATHY PLANNING.
+- First action of every task: read {{BRAIN}}/wiki/index.md (or get_index on the second-brain server), then the pages that matter. Name them in your answer.
+- Then plan, by {{BRAIN}}/rules/planning.md. Tiny fix: three lines (goal, file, proof). Bigger: interview, spec, plan, approval, then build. No code before that.
 - If a plan file exists for this work, continue from its first unticked task.
 - After approval, work through the whole plan. Stop only for the reasons in planning.md.
 - A task is done when its proof ran and passed.

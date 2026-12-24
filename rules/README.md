@@ -4,7 +4,9 @@ One copy of each rule, for every tool and every computer. Tool config files (`~/
 
 | File | What it governs |
 |---|---|
-| [planning.md](planning.md) | Read, interview, spec, plan, build, prove, save. **The main one** |
+| [memory.md](memory.md) | The LLM wiki is the main memory. **Always first** |
+| [planning.md](planning.md) | Karpathy planning: read, interview, spec, plan, build, prove, save. **Every task starts with it** |
+| [glm.md](glm.md) | Extra rules when the model is GLM |
 | [verification.md](verification.md) | What counts as proof |
 | [working-agreement.md](working-agreement.md) | Honesty, reading requests correctly, scope |
 | [agents-and-context.md](agents-and-context.md) | Subagents, model choice, keeping context small |
