@@ -1,0 +1,23 @@
+# Obsidian
+.obsidian/
+.trash/
+
+# Secrets never belong in this vault
+.env
+.env.*
+*.key
+*.pem
+secrets/
+
+# OS, editor, temp
+.DS_Store
+Thumbs.db
+.vscode/
+*.swp
+*.swo
+*.tmp
+*~
+__pycache__/
+
+# Graph data is per project and regenerable
+graphify-out/

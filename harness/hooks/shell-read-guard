@@ -1,0 +1,85 @@
+#!/bin/bash
+# shell-read-guard: Claude Code PreToolUse hook for the Bash tool.
+# Refuses ONLY a plain whole-file shell read of a large existing file:
+#   cat [flags] FILE...      sed -n '1,$p' FILE      sed -n p FILE      sed '' FILE
+# with no pipe, redirect, chaining or substitution. Everything else is allowed.
+# Fails open: any parse problem, missing file or error -> exit 0 (allow).
+# Pure bash; the common path forks no process. Disable: remove its entry
+# from hooks.PreToolUse in ~/.claude/settings.json.
+LIMIT=${SHELL_READ_GUARD_LINES:-400}
+trap 'exit 0' ERR
+IFS= read -r -d '' input || true   # builtin, no fork; status 1 at EOF is normal
+[ ${#input} -gt 200000 ] && exit 0
+
+# JSON string value of a key: raw, still escaped.
+re_cmd='"command"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"'
+[[ $input =~ $re_cmd ]] || exit 0
+cmd=${BASH_REMATCH[1]}
+# Cheap exit for anything that is not cat/sed at the start.
+[[ $cmd =~ ^[[:space:]]*(cat|sed)[[:space:]] ]] || exit 0
+re_tool='"tool_name"[[:space:]]*:[[:space:]]*"Bash"'
+[[ $input =~ $re_tool ]] || exit 0
+
+# Unescape JSON. Only \\ and \" and \/ are allowed; anything else (\n, \t, \u...) -> allow.
+tmp=${cmd//\\\\/}; tmp=${tmp//\\\"/}; tmp=${tmp//\\\//}
+[[ $tmp == *\\* ]] && exit 0
+cmd=${cmd//\\\\/$'\x01'}; cmd=${cmd//\\\"/\"}; cmd=${cmd//\\\//\/}; cmd=${cmd//$'\x01'/\\}
+
+# Not plain if it pipes, redirects, chains, substitutes, globs or backgrounds.
+[[ $cmd == *[\|\<\>\;\&\`\*\?]* || $cmd == *'$('* || $cmd == *$'\n'* ]] && exit 0
+
+cwd=
+re_cwd='"cwd"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"'
+if [[ $input =~ $re_cwd ]]; then cwd=${BASH_REMATCH[1]//\\\\/\/}; fi
+
+# Split into words (no globbing: * and ? were rejected above). Strip one layer of quotes.
+read -r -a words <<< "$cmd" || exit 0
+prog=${words[0]}
+files=()
+if [ "$prog" = cat ]; then
+  for w in "${words[@]:1}"; do
+    case $w in
+      -[AbeEnstTuv]*) ;;          # display flags still read the whole file
+      -*) exit 0 ;;               # unknown flag: allow
+      *) files+=("$w") ;;
+    esac
+  done
+elif [ "$prog" = sed ]; then
+  rest=("${words[@]:1}")
+  [ ${#rest[@]} -eq 3 ] || [ ${#rest[@]} -eq 2 ] || exit 0
+  if [ ${#rest[@]} -eq 3 ]; then
+    [ "${rest[0]}" = -n ] || exit 0
+    case ${rest[1]} in
+      "'1,\$p'"|'"1,\$p"'|'1,\$p'|"'p'"|'"p"'|p) ;;
+      *) exit 0 ;;
+    esac
+  else
+    case ${rest[0]} in "''"|'""') ;; *) exit 0 ;; esac
+  fi
+  files=("${rest[-1]}")
+else
+  exit 0
+fi
+[ ${#files[@]} -ge 1 ] || exit 0
+
+big=
+for f in "${files[@]}"; do
+  f=${f#\'}; f=${f%\'}; f=${f#\"}; f=${f%\"}
+  [ -n "$f" ] || exit 0
+  case $f in '~/'*) f=$HOME/${f#'~/'} ;; esac
+  f=${f//\\/\/}
+  case $f in
+    /*|[A-Za-z]:/*) p=$f ;;
+    *) [ -n "$cwd" ] || exit 0; p=$cwd/$f ;;
+  esac
+  [ -f "$p" ] || exit 0
+  [ -r "$p" ] || exit 0
+  # Builtin, reads at most LIMIT+1 lines: no fork, bounded cost on huge files.
+  lines=()
+  mapfile -t -n $((LIMIT + 1)) lines < "$p" 2>/dev/null || exit 0
+  if [ ${#lines[@]} -gt "$LIMIT" ]; then big="$f (over $LIMIT lines)"; break; fi
+done
+[ -n "$big" ] || exit 0
+
+echo "shell-read-guard: refused a whole-file shell read of $big. Use the Read tool with offset/limit for the part you need, or Grep to find the lines first. Piped or ranged commands (e.g. sed -n '120,180p', grep -n) are allowed." >&2
+exit 2
